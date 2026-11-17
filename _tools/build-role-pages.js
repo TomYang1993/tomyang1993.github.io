@@ -147,7 +147,7 @@ function resItem(r) {
   const name = r.kind === 'project' ? r.n
     : (r.s === 'DeepLearning.AI' || (code && r.n.toLowerCase().includes(code.toLowerCase())) ? `${r.s}: ${r.n}` : `${r.title}: ${r.n}`);
   const by = r.kind === 'project' && r.by ? ` <span class="rm">${esc(r.by)}</span>` : '';
-  return `<li${r.hot ? ' class="hotpick"' : ''}><a class="rt" href="${esc(r.u)}" rel="noopener">${esc(name)}</a>${by}${r.hot ? ' <span class="tag hot">Popular</span>' : ''}
+  return `<li${r.hot ? ' class="hotpick"' : ''}><a class="rt" href="${esc(r.u)}" rel="noopener">${esc(name)}</a>${by}${r.hot ? ' <span class="tag hot">Featured</span>' : ''}
 <span class="rm">${esc(meta.join(' · '))}</span>${r.note ? `<span class="rn">${esc(r.note)}</span>` : ''}</li>`;
 }
 
@@ -253,7 +253,7 @@ ${follow.length ? `<h4>Follow along</h4><ul class="res">${follow.map(([n, u, d])
 <ul class="res">${FREE.map(([n, u, d]) => `<li><a class="rt" href="${esc(u)}" rel="noopener">${esc(n)}</a><span class="rn">${esc(d.charAt(0).toUpperCase() + d.slice(1))}.</span></li>`).join('')}</ul></div>
 </section>
 <footer>
-<p>Popular marks the most followed courses and projects in each skill: GitHub stars for projects, lecture views and enrollment for courses. Courses and projects were checked against their live pages in November 2026. Every project is free; a few need paid GPU time to run.</p>
+<p>Featured marks editorial picks in each skill: GitHub stars for projects where available, and audience-reach estimates for courses and other resources, with CMU Modern AI selected for practical fit in ML fundamentals. It is not a measured or live ranking. Courses and projects were checked against their live pages in November 2026. Every project is free; a few need paid GPU time to run.</p>
 <p>Role archetypes start from the job-posting clusters in the <a href="https://github.com/alexeygrigorev/ai-engineering-field-guide" rel="noopener">AI Engineering Field Guide</a>. Built by <a href="/">Tom Yang</a>.</p>
 </footer>
 </div>

@@ -440,7 +440,7 @@ ul.tools li .nmark { margin-left: 2px; color: var(--ink-3); }
     <section class="card pane" id="nodePane" aria-live="polite"></section>
   </div>
 
-  <footer>Each path is also a plain page: <a href="ai-engineer/">AI engineer</a> · <a href="cloud-ml-platform-engineer/">Cloud / ML platform engineer</a> · <a href="devops-full-stack-engineer/">DevOps / full-stack engineer</a> · <a href="ml-trainer-researcher/">ML trainer / researcher</a>. The minimal steps for each role, as plain text and links with a changelog, live in <a href="https://github.com/TomYang1993/AI-career-path-minimal-steps" target="_blank" rel="noopener">AI-career-path-minimal-steps</a>. Role archetypes and their defining stacks start from the job-posting clusters in the <a href="https://github.com/alexeygrigorev/ai-engineering-field-guide" target="_blank" rel="noopener">AI Engineering Field Guide</a>. Its agent-builder and RAG-builder clusters are merged here into one AI engineer role, because most postings that ask for one also ask for the other. Courses and projects were checked against their live pages in November 2026; whether lecture videos are public changes from term to term, so each course is tagged with what is open right now. Every project listed is free (some cost GPU time to run). Many courses and projects span several boxes: each card lists the others it covers. Tools are the common choices in postings, not endorsements; each is tagged open source / free (open source wins when a paid cloud also exists) or enterprise / specialized. 🔥 marks the one or two most popular courses and projects in each box: GitHub stars as of November 2026 for projects, lecture views and enrollment for courses.</footer>
+  <footer>Each path is also a plain page: <a href="ai-engineer/">AI engineer</a> · <a href="cloud-ml-platform-engineer/">Cloud / ML platform engineer</a> · <a href="devops-full-stack-engineer/">DevOps / full-stack engineer</a> · <a href="ml-trainer-researcher/">ML trainer / researcher</a>. The minimal steps for each role, as plain text and links with a changelog, live in <a href="https://github.com/TomYang1993/AI-career-path-minimal-steps" target="_blank" rel="noopener">AI-career-path-minimal-steps</a>. Role archetypes and their defining stacks start from the job-posting clusters in the <a href="https://github.com/alexeygrigorev/ai-engineering-field-guide" target="_blank" rel="noopener">AI Engineering Field Guide</a>. Its agent-builder and RAG-builder clusters are merged here into one AI engineer role, because most postings that ask for one also ask for the other. Courses and projects were checked against their live pages in November 2026; whether lecture videos are public changes from term to term, so each course is tagged with what is open right now. Every project listed is free (some cost GPU time to run). Many courses and projects span several boxes: each card lists the others it covers. Tools are the common choices in postings, not endorsements; each is tagged open source / free (open source wins when a paid cloud also exists) or enterprise / specialized. 🔥 marks featured resources in each box. GitHub projects use November 2026 star counts; courses and other resources use editorial audience-reach estimates, with CMU Modern AI selected for practical fit in ML fundamentals. This is not a measured or live ranking.</footer>
 </div>
 <script>
 const TIERS = ["Foundations", "Core", "Building blocks", "Applied", "Specialization", "Role"];
@@ -566,7 +566,7 @@ const NODES = [
     tools: ["NumPy", "pandas", "scikit-learn", "XGBoost / LightGBM", "Polars", "matplotlib / seaborn", "PyTorch", "Kaggle"],
     courses: [
       { s: "CMU", c: "10-202", n: "Introduction to Modern AI (Zico Kolter)", t: "Spring 2026", u: "https://modernaicourse.org/", f: "Free online version", note: "ML basics through training your own small LLM. The best single starting point for application builders." },
-      { s: "Stanford", c: "CS229", n: "Machine Learning", u: "https://cs229.stanford.edu/", f: "Videos", note: "The classic, math-forward treatment. The depth platform and research paths need." }
+      { s: "Stanford", c: "CS229", n: "Machine Learning", t: "Spring 2026", u: "https://www.youtube.com/watch?v=DATnpGoGhM8&list=PLaqpC4kq8Gpw", f: "17 public videos", note: "Stanford Online's free lecture playlist; some lecture numbers are missing. The current class site's course documents require Stanford access." }
     ] },
 
   // ---------- Tier 2: Building blocks ----------
@@ -1059,7 +1059,7 @@ ROLES.forEach(r => NODES.push({ id: "role-" + r.id, tier: 5, lane: LANE[r.id], l
   const DL = slug => "https://www.deeplearning.ai/short-courses/" + slug + "/";
 
   // Courses
-  addCourse("python", { s: "MIT", c: "6.100L", n: "Introduction to CS and Programming using Python", t: "Fall 2022", u: "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/", f: "Videos", note: "A full MIT intro with problem sets: algorithms, testing and debugging alongside the language." });
+  addCourse("python", { s: "MIT", c: "6.100L", n: "Introduction to CS and Programming using Python", t: "Fall 2022", u: "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/video_galleries/lecture-videos/", f: "26 lecture videos", note: "26 public lecture videos with transcripts and video downloads. A beginner Python course; experienced developers can skip familiar topics." });
   addCourse("web", { s: "Harvard", c: "CS50 SQL", n: "Introduction to Databases with SQL", u: "https://cs50.harvard.edu/sql/", f: "Videos", note: "Schema design, joins, indexes and scaling: the database half of backend work." });
   addCourse("systems", { s: "MIT", c: "6.1810", n: "Operating System Engineering", u: "https://pdos.csail.mit.edu/6.1810/", f: "Notes + labs", note: "Extend the xv6 kernel: system calls, virtual memory, scheduling and networking." });
   addCourse("math", { s: "MIT", c: "18.05", n: "Introduction to Probability and Statistics", t: "Spring 2022", u: "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/", f: "Notes + problem sets", note: "Probability, Bayesian inference and the statistics behind evals and experiments." });
@@ -1123,9 +1123,9 @@ const ALSO_V5 = [
   ["p:https://github.com/vercel/chatbot", "llm-apis", "AI SDK", "Provider calls, streaming and tool calls through the AI SDK."]
 ];
 
-// Popularity behind the 🔥 badge. Projects: GitHub stars (search API, November 2026) for repos;
-// for non-GitHub projects and courses, a reach tier (5 = very widely followed … 3 = solid niche),
-// used only for ranking within a box, never shown as a number.
+// Featured picks behind the 🔥 badge. Projects: GitHub stars (search API, November 2026) for repos;
+// for non-GitHub projects and courses, an editorial reach tier (5 = very widely followed … 3 = solid niche),
+// used only for selection within a box, never shown as a measured ranking.
 const STARS = {
   "https://github.com/codecrafters-io/build-your-own-x": 558982, "https://github.com/rasbt/LLMs-from-scratch": 107728,
   "https://github.com/microsoft/ai-agents-for-beginners": 78748, "https://github.com/openai/openai-cookbook": 76928,
@@ -1209,7 +1209,10 @@ const ARCHIVED = new Set(["https://github.com/anthropics/courses"]);
 // ---------- Videos: YouTube lectures and tutorials per box (listed even when a course also links them) ----------
 const V = (n, by, u, note) => ({ n, by, u, note });
 const VIDEOS = {
-  "python": [V("Python asyncio tutorial", "YouTube", "https://www.youtube.com/watch?v=Qb9s3UiMSTA", "Async from the ground up: what asyncio is, when to use it, the event loop and coroutines.")],
+  "python": [
+    V("MIT 6.100L: Python lecture videos (26 lectures)", "MIT OpenCourseWare · Ana Bell · Fall 2022", "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/video_galleries/lecture-videos/", "26 public lecture videos with transcripts and video downloads. A beginner Python course; experienced developers can skip familiar topics."),
+    V("Python asyncio tutorial", "YouTube", "https://www.youtube.com/watch?v=Qb9s3UiMSTA", "Async from the ground up: what asyncio is, when to use it, the event loop and coroutines.")
+  ],
 };
 
 NODES.forEach(n => { if (!n.role) { const x = EXTRA[n.id] || {}; n.projects = x.projects || []; n.papers = x.papers || []; n.videos = VIDEOS[n.id] || []; } });
@@ -1501,7 +1504,7 @@ function plan(nodeIds, kind) {
 }
 
 
-// ---------- Popularity: 🔥 on the one or two most-followed courses and projects in each box ----------
+// ---------- Featured picks: 🔥 on one or two resources in each box ----------
 const fmtK = n => (n >= 1000 ? (n >= 100000 ? String(Math.round(n / 1000)) : (n / 1000).toFixed(1).replace(/\.0$/, "")) + "k" : String(n));
 const popScore = r => r.kind === "course"
   ? (REACH_COURSE[`${r.s} ${r.code} ${r.t || ""}`.trim()] || REACH_COURSE[`${r.s} ${r.code}`] || 3)
@@ -1510,6 +1513,11 @@ const HOT = {};
 function hotKeys(nodeId, kind) {
   const k = nodeId + "|" + kind;
   if (HOT[k]) return HOT[k];
+  // Prefer the practical foundation for application builders, independently of reach.
+  if (nodeId === "ml" && kind === "course") {
+    const modernAI = resFor(nodeId, kind).find(r => r.s === "CMU" && r.code === "10-202");
+    if (modernAI) return (HOT[k] = new Set([modernAI.key]));
+  }
   const list = resFor(nodeId, kind).slice().sort((a, b) => popScore(b) - popScore(a) || a.order - b.order);
   const set = new Set();
   const floor = kind === "course" ? 4 : 5000;
@@ -2005,7 +2013,7 @@ function resCard(r, nodeId) {
   return h("li", { class: "course" },
     h("a", { href: r.u, target: "_blank", rel: "noopener" }, h("span", { class: "cc" }, resTitle(r)), h("span", { class: "cn" }, r.n)),
     h("div", { class: "m" },
-      hotKeys(nodeId, r.kind).has(r.key) ? h("span", { class: "tag hot", title: isCourse ? "Most widely followed course in this box (audience reach)" : "Most popular project in this box (GitHub stars or audience reach)" }, "🔥 Popular") : null,
+      hotKeys(nodeId, r.kind).has(r.key) ? h("span", { class: "tag hot", title: isCourse ? (nodeId === "ml" ? "Featured for practical fit: a foundation for application builders" : "Featured course (editorial audience-reach estimate)") : "Featured project (GitHub stars or editorial audience-reach estimate)" }, "🔥 Featured") : null,
       starTag(r),
       isCourse && r.t ? h("span", { class: "tag" }, r.t) : null,
       h("span", { class: "tag" }, isCourse ? r.f : "Free"),
@@ -2064,7 +2072,7 @@ function renderNodePane() {
     tabs,
     h("div", { role: "tabpanel", id: "tabpanel", "aria-labelledby": "tab-" + state.tab },
       state.tab !== "papers" && state.tab !== "videos" && list.length > 1 && hotKeys(n.id, state.tab === "courses" ? "course" : "project").size
-        ? h("p", { class: "hotnote" }, state.tab === "courses" ? "🔥 marks the most widely followed courses in this box, by lecture views and enrollment." : "🔥 marks the most popular projects in this box, mostly by GitHub stars.") : null,
+        ? h("p", { class: "hotnote" }, state.tab === "courses" ? (n.id === "ml" ? "🔥 CMU Modern AI is featured for its practical fit as a foundation for application builders; this is not a popularity ranking." : "🔥 marks featured courses, selected using editorial estimates of audience reach; it is not a measured ranking.") : "🔥 marks featured projects, selected using GitHub stars or editorial estimates of audience reach.") : null,
       panel),
     h("div", { class: "two" },
       h("div", null, h("h3", null, "Skills"), h("ul", { class: "skills" }, n.skills.map(s => h("li", null, s)))),
