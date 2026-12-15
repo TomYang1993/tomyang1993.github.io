@@ -25,12 +25,14 @@ h1 span {
 pre {font:clamp(5px,.92vw,10px)/.9 Press,monospace; margin:0; user-select:none}
 .project {
   --icon:clamp(26px,3vw,32px);
-  position:relative; padding-left:calc(var(--icon) + 14px);
-  display:grid; grid-template-columns:38% 1fr auto; align-items:center; gap:3%;
+  --spacing:14px;
+  display:grid; grid-template-columns:41% 1fr auto; align-items:center; gap:3%;
   border-top:1px solid #17171438; padding-block:clamp(21px,3vh,32px);
   font-size:clamp(21px,2.3vw,29px); line-height:1.18; letter-spacing:-.045em;
 }
-.project img {position:absolute; left:0; width:var(--icon); height:var(--icon)}
+.project-title {display:flex; align-items:center; gap:var(--spacing)}
+.project-title img {flex:none; width:var(--icon); height:var(--icon)}
+.project-title:not(:has(img)) {padding-left:calc(var(--icon) + var(--spacing))}
 #smartdock img {transform:scale(1.24)}
 #wtf img {border-radius:22%}
 .project:last-child {border-bottom:1px solid #17171438}
@@ -40,9 +42,8 @@ footer {margin-top:auto; flex-wrap:wrap; font:16px Press,monospace}
 footer div {display:flex; flex-wrap:wrap; gap:12px clamp(12px,4vw,22px)}
 @media (max-width:680px) {
   body {width:88%}
-  .project {grid-template-columns:1fr auto; gap:7px 12px; padding-left:calc(var(--icon) + 10px)}
-  .project img {top:clamp(21px,3vh,32px)}
-  .project small {grid-row:2; font-size:15px}
+  .project {--spacing:10px; grid-template-columns:1fr auto; gap:7px 12px}
+  .project small {grid-row:2; font-size:15px; padding-left:calc(var(--icon) + var(--spacing))}
   .project::after {grid-area:1/2; font-size:19px}
   footer {align-items:flex-start; flex-direction:column; gap:12px}
   .home {font-size:17px}
