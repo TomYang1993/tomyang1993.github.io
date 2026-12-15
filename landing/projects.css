@@ -32,7 +32,7 @@ pre {font:clamp(5px,.92vw,10px)/.9 Press,monospace; margin:0; user-select:none}
 .project small {font:16px/1.45 system-ui,sans-serif; letter-spacing:normal; color:#53524f}
 .project::after {content:"↗"; font:24px/1 system-ui,sans-serif; margin-right:.15em}
 footer {margin-top:auto; flex-wrap:wrap; font:16px Press,monospace}
-footer div {display:flex; gap:22px}
+footer div {display:flex; flex-wrap:wrap; gap:12px clamp(12px,4vw,22px)}
 @media (max-width:680px) {
   body {width:88%}
   .project {grid-template-columns:1fr auto; gap:7px 12px}
