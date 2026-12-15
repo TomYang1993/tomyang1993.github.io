@@ -1,0 +1,45 @@
+@font-face {font-family:Press; src:url(fonts/share-tech-mono.woff2); font-display:swap}
+@font-face {font-family:Space; src:url(fonts/space-grotesk.woff2); font-display:swap}
+@font-face {font-family:Fraunces; src:url(fonts/fraunces.woff2); font-style:italic; font-display:swap}
+
+* {box-sizing:border-box}
+body {
+  margin:0 auto; width:min(90%,1000px); min-height:100svh; padding-block:clamp(24px,5vh,60px);
+  display:flex; flex-direction:column; background:#efeeec; color:#171714;
+  font:16px Space,sans-serif; --accent:#bd3818;
+}
+a {text-decoration:none; color:inherit}
+a:hover,a:focus-visible,.project:target {color:var(--accent)}
+:focus-visible {outline:2px dashed currentColor; outline-offset:5px}
+nav,header,footer {display:flex; align-items:center; justify-content:space-between; gap:18px}
+.home {font:20px Press,monospace; text-transform:uppercase; letter-spacing:.1em}
+nav a:last-child {font-size:17px; letter-spacing:-.04em}
+main {margin-block:clamp(54px,10vh,128px) 80px}
+header {margin-bottom:clamp(28px,5vh,64px)}
+h1 {font:clamp(42px,9.5vw,110px)/1 Space,sans-serif; margin:0; letter-spacing:-.073em}
+.art h1 {font-family:Fraunces,serif; font-style:italic}
+h1 span {
+  display:block; margin:0 0 .55em .15em; letter-spacing:.28em;
+  font:500 clamp(18px,2vw,24px)/1.2 "Songti SC","Noto Serif CJK SC",serif;
+}
+pre {font:clamp(5px,.92vw,10px)/.9 Press,monospace; margin:0; user-select:none}
+.project {
+  display:grid; grid-template-columns:38% 1fr auto; align-items:center; gap:3%;
+  border-top:1px solid #17171438; padding:clamp(21px,3vh,32px) 0;
+  font-size:clamp(21px,2.3vw,29px); line-height:1.18; letter-spacing:-.045em;
+}
+.project:last-child {border-bottom:1px solid #17171438}
+.project small {font:16px/1.45 system-ui,sans-serif; letter-spacing:normal; color:#53524f}
+.project::after {content:"↗"; font:24px/1 system-ui,sans-serif; margin-right:.15em}
+footer {margin-top:auto; flex-wrap:wrap; font:16px Press,monospace}
+footer div {display:flex; gap:22px}
+@media (max-width:680px) {
+  body {width:88%}
+  .project {grid-template-columns:1fr auto; gap:7px 12px}
+  .project small {grid-row:2; font-size:15px}
+  .project::after {grid-area:1/2; font-size:19px}
+  footer {align-items:flex-start; flex-direction:column; gap:12px}
+  .home {font-size:17px}
+  nav a:last-child {font-size:15px}
+  pre {font-size:1.38vw}
+}

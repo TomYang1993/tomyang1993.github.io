@@ -1,0 +1,61 @@
+@font-face {font-family:Press; src:url(fonts/share-tech-mono.woff2); font-display:swap}
+@font-face {font-family:Space; src:url(fonts/space-grotesk.woff2); font-display:swap}
+@font-face {font-family:Fraunces; src:url(fonts/fraunces.woff2); font-style:italic; font-display:swap}
+
+* {box-sizing:border-box}
+body {margin:0; color:#171714; background:#efeeec; font:16px Space,sans-serif}
+button,a {color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+button {padding:0; border:0; background:none; cursor:pointer; font:inherit}
+a {text-decoration:none}
+:focus-visible {outline:2px dashed currentColor; outline-offset:4px}
+main {position:relative; height:100vh; height:100svh; min-height:320px; overflow:hidden}
+canvas {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+
+header {
+  position:absolute; top:clamp(16px,3.5svh,44px); inset-inline:clamp(20px,3.4vw,72px);
+  height:36px; display:flex; justify-content:flex-end; align-items:center; z-index:1;
+}
+h1 {
+  position:absolute; left:50%; transform:translateX(-50%); margin:0;
+  font:clamp(17px,1.4vw,25px)/1 Press,monospace;
+  text-transform:uppercase; letter-spacing:.12em; padding-left:.12em;
+}
+#sound {display:flex; align-items:center; gap:8px; font-size:14px; height:44px}
+#sound:hover {opacity:.7}
+#sound svg {width:21px}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on,#sound[hidden] {display:none}
+
+.side {position:absolute; inset-block:12%; width:50%; left:0; text-align:center}
+[data-side=code] {left:50%}
+.caption {position:absolute; left:33%; top:50%; transform:translate(-50%,-50%); white-space:nowrap}
+[data-side=code] .caption {left:67%}
+.han {
+  display:block; margin-bottom:.55em; padding-left:.28em;
+  font:500 clamp(18px,1.55vw,28px)/1.2 "Songti SC","Noto Serif CJK SC",serif;
+  letter-spacing:.28em;
+}
+strong {display:block; font:5vw/1.1 Space,sans-serif; letter-spacing:-.073em; transition:color .3s}
+[data-side=art] strong {font:italic 5.35vw/1.02 Fraunces,serif}
+body[data-active=art] [data-side=art] strong,
+body[data-active=code] [data-side=code] strong {color:#bd3818}
+.side:focus-visible {outline:none}
+.side:focus-visible strong {text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.1em}
+
+@media (max-aspect-ratio:1/1) {
+  .side .caption {left:50%; top:84%}
+  .han {font-size:clamp(16px,4.3vw,24px); margin-bottom:.38em}
+  strong {font-size:7.6vw}
+  [data-side=art] strong {font-size:8.2vw}
+}
+@media (max-aspect-ratio:4/5) {
+  #sound span {display:none}
+  #sound {width:44px; justify-content:center; margin-right:-10px}
+  #sound svg {width:24px}
+}
+@media (max-height:590px) and (orientation:landscape) {
+  header {top:8px}
+  .han {font-size:14px; margin-bottom:.14em}
+}
+@media (prefers-reduced-motion:reduce) {
+  strong {transition:none}
+}
