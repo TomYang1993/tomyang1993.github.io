@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deal Lab — Tom Yang</title>
+  <meta name="description" content="How Tom Yang trained compact classifiers and fine-tuned BERT-Tiny and MiniLM to find free AI offers and extract their terms.">
+  <link rel="canonical" href="https://tomyang1993.github.io/rationality/deal-lab/">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../landing/projects.css?v=2">
+  <style>
+    body {max-width:860px}
+    main {margin-block:clamp(50px,8vh,90px) 64px}
+    h1 {font-size:clamp(56px,11vw,104px)}
+    h2 {font:26px/1.15 Space,sans-serif; letter-spacing:-.045em; margin:0}
+    p {font:16px/1.6 system-ui,sans-serif; color:#494945; margin:12px 0 0}
+    p a {text-decoration:underline; text-underline-offset:3px}
+    .intro {max-width:42em; font-size:clamp(17px,2vw,20px); margin:22px 0 32px}
+    .examples {background:#fdfdfc; border-radius:18px; padding:clamp(18px,4vw,36px); margin-bottom:36px}
+    .picker {display:flex; gap:6px; flex-wrap:wrap}
+    button {font:15px Space,sans-serif; border:0; border-radius:24px; padding:12px 18px;
+      color:inherit; background:#efeeec; cursor:pointer; letter-spacing:-.025em}
+    button:hover {color:var(--accent)}
+    button[aria-pressed=true] {color:white; background:#171714}
+    blockquote {font:clamp(23px,4vw,34px)/1.42 Space,sans-serif; letter-spacing:-.04em; margin:28px 0}
+    mark {background:#d9ebff; color:#123a70; border-radius:4px; padding:0 .075em;
+      -webkit-box-decoration-break:clone; box-decoration-break:clone}
+    .terms {background:#dbf1e4; color:#105338}
+    .cost {background:#ffe0d4; color:#853214}
+    .examples p {font-size:15px}
+    .examples b {color:#171714}
+    .examples small {display:block; margin-top:24px; color:#646460; font:14px Press,monospace}
+    .method {display:grid; grid-template-columns:30% 1fr; gap:24px; padding:26px 0; border-top:1px solid #17171438}
+    .method p {margin:0}
+    footer {border-top:1px solid #17171438; padding-top:24px}
+    @media (max-width:630px) {
+      .method {grid-template-columns:1fr; gap:10px}
+      button {font-size:14px; padding:12px 13px}
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Portfolio">
+    <a class="home" href="../../">Tom Yang</a>
+    <a href="../#deal-lab">← Rationality</a>
+  </nav>
+  <main>
+    <h1>Deal Lab</h1>
+    <p class="intro">Can a model tell the difference between someone offering $50 in API credits and someone spending $50 on an API? I built Deal Lab to find promising leads for <a href="https://aifreecredits.online/">AI Free Credits</a>.</p>
+    <section class="examples" aria-label="Illustrative classification examples">
+      <div class="picker" role="group" aria-label="Example post">
+        <button type="button" aria-pressed="true" aria-controls="offer">Offer</button>
+        <button type="button" aria-pressed="false" aria-controls="mention">Mention</button>
+        <button type="button" aria-pressed="false" aria-controls="expense">Expense</button>
+      </div>
+      <div aria-live="polite">
+        <div id="offer">
+          <blockquote><mark>Example Labs</mark> is giving <mark class="terms">students</mark> <mark>$50 in free API credits</mark>. Apply <mark class="terms">by June 30</mark>.</blockquote>
+          <p><b>Keep for review.</b> The post names a provider and a benefit. It also tells us who qualifies and when applications close.</p>
+        </div>
+        <div id="mention" hidden>
+          <blockquote>I built a captioning tool in a weekend. Turns out <mark>Example Labs</mark> still gives <mark class="terms">new users</mark> <mark>$50 in free API credits</mark>.</blockquote>
+          <p><b>Keep for review.</b> The author is sharing a project, but the second sentence contains an offer someone else could claim.</p>
+        </div>
+        <div id="expense" hidden>
+          <blockquote>I <mark class="cost">spent $50</mark> on API calls at Example Labs while building my free captioning tool.</blockquote>
+          <p><b>Skip.</b> The author paid for API calls. The word “free” describes the tool they built.</p>
+        </div>
+      </div>
+      <small>Handwritten examples with expected labels</small>
+    </section>
+    <section class="method">
+      <h2>Classification</h2>
+      <p>I trained three logistic regression classifiers with 16, 64 and 256 KiB of weights, plus a 1 MiB neural network. All four run in the browser. The smallest model uses word fragments and pairs of words to decide whether a post describes a potential offer.</p>
+    </section>
+    <section class="method">
+      <h2>Fine-tuning</h2>
+      <p>I fine-tuned BERT-Tiny and MiniLM to detect offers and extract the exact words that describe each one. I compared separate models for the two tasks with a shared model that does both. A tricky case is a post listing several deals, where each dollar amount needs to stay with the right provider.</p>
+    </section>
+    <section class="method">
+      <h2>Evaluation</h2>
+      <p>I used 100 posts to set detection thresholds and held out another 500 for testing. I measured how many flagged posts contained offers, how many offers the models missed, and whether they extracted every field correctly. A reviewer still needs to check the terms before listing a deal.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="../#deal-lab">← All projects</a>
+    <a href="https://aifreecredits.online/">AI Free Credits ↗</a>
+  </footer>
+  <script>
+    const buttons = document.querySelectorAll('.picker button');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const option of buttons) {
+          option.setAttribute('aria-pressed', option === button);
+          document.getElementById(option.getAttribute('aria-controls')).hidden = option !== button;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
