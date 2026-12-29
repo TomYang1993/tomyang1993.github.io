@@ -1,5 +1,6 @@
 // Run from the repo root with authenticated wrangler on PATH.
 // Only aggregate counts are published. Keep credentials and API replies local.
+import { readCounters } from './traffic/counters.mjs';
 import { commits } from './traffic/github.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFile, rename, writeFile } from 'node:fs/promises';
@@ -55,10 +56,11 @@ function browser(name = '') {
   return 'Other';
 }
 
-async function cloudflare(history) {
+async function archivedZones(history) {
   const token = process.env.CLOUDFLARE_API_TOKEN || cli('wrangler', 'auth', 'token', '--json').token;
   const cf = (path, query) => request('https://api.cloudflare.com/client/v4/' + path, token, query);
-  const domains = ['aifreecredits.online', 'liuzi.win', 'wtfinterview.com'];
+  // AI Free Credits supplies its own zone history via the public feed.
+  const domains = ['liuzi.win', 'wtfinterview.com'];
   const results = await Promise.all(domains.map(name => cf('zones?name=' + name)));
   const zones = results.flatMap(r => r.result).filter(zone => zone.status === 'active');
   if (!zones.length) throw Error('No active portfolio zones');
@@ -67,24 +69,16 @@ async function cloudflare(history) {
   // only complete UTC days to the saved breakdowns, even on repeated refreshes.
   const since = history?.through || date(Math.min(...zones.map(z => Date.parse(z.created_on))));
   if (Date.parse(since) < midnight - 364 * day) throw Error('Missing historical Cloudflare coverage');
-  const start = midnight - 6 * day;
-  const from = date(Math.min(start, Date.parse(since)));
+  if (since === date(midnight)) return history;
   const reports = await Promise.all(zones.map(async zone => {
     const { data } = await cf('graphql', `{viewer{zones(filter:{zoneTag:"${zone.id}"}){
-      daily:httpRequests1dGroups(limit:365,filter:{date_geq:"${from}", date_leq:"${date(now)}"}) {
-        dimensions{date}
+      totals:httpRequests1dGroups(limit:1,filter:{date_geq:"${since}", date_lt:"${date(midnight)}"}) {
         sum{requests pageViews countryMap{clientCountryName requests} browserMap{uaBrowserFamily pageViews}}
       }
-      pages:httpRequestsAdaptiveGroups(limit:7,filter:{
-        datetime_geq:"${iso(start)}",datetime_lt:"${iso(now)}",requestSource:"eyeball",
-        edgeResponseContentTypeName:"html",edgeResponseStatus_geq:200,edgeResponseStatus_lt:300
-      }){dimensions{date} sum{visits}}
     }}}`);
-    return data.viewer.zones[0];
+    return data.viewer.zones[0].totals;
   }));
-  const daily = reports.flatMap(r => r.daily);
-  const pages = reports.flatMap(r => r.pages);
-  const closed = daily.filter(r => r.dimensions.date >= since && r.dimensions.date < date(midnight));
+  const closed = reports.flat();
   const countries = closed.flatMap(row => row.sum.countryMap);
   const browsers = closed.flatMap(row => row.sum.browserMap);
   if (sum(countries.map(c => c.requests)) !== sum(closed.map(r => r.sum.requests)) ||
@@ -92,36 +86,17 @@ async function cloudflare(history) {
     throw Error('Incomplete Cloudflare breakdowns');
   }
 
-  const days = Array.from({ length: 7 }, (_, i) => date(start + i * day));
-  const weekly = daily.filter(row => days.includes(row.dimensions.date));
-  const series = (rows, key) => days.map(d => sum(rows.filter(row => row.dimensions.date === d).map(row => row.sum[key])));
-  if (!weekly.length || !pages.length) throw Error('Missing weekly Cloudflare data');
   return {
-    week: {
-      updated: iso(now),
-      visits: series(pages, 'visits'),
-      views: sum(weekly.map(row => row.sum.pageViews)),
-      requests: series(weekly, 'requests')
-    },
-    history: {
-      through: date(midnight),
-      countries: group(history?.countries, countries, row => country(row.clientCountryName), row => row.requests),
-      browsers: group(history?.browsers, browsers, row => browser(row.uaBrowserFamily), row => row.pageViews)
-    }
+    through: date(midnight),
+    countries: group(history?.countries, countries, row => country(row.clientCountryName), row => row.requests),
+    browsers: group(history?.browsers, browsers, row => browser(row.uaBrowserFamily), row => row.pageViews)
   };
 }
 
-async function launchTotals() {
-  const response = await fetch('https://aifreecredits.online/api/visitors', { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw Error('Launch totals unavailable');
-  const { visitsSinceLaunch: visits, requestsSinceLaunch: requests } = await response.json();
-  if (![visits, requests].every(Number.isSafeInteger)) throw Error('Invalid launch totals');
-  return { visits, requests };
-}
-
 const previous = JSON.parse(await readFile(target, 'utf8'));
-const snapshot = { github: await commits(midnight), ...await cloudflare(previous.history) };
-snapshot.credits = await launchTotals();
+const archive = await archivedZones(previous.archive);
+const snapshot = { github: await commits(midnight), archive, ...await readCounters(archive) };
+if (!snapshot.history) throw Error('Missing lifetime breakdowns');
 console.log(snapshot.github.start, 'commits', sum(snapshot.github.days), 'visits', sum(snapshot.week.visits),
   'requests', sum(snapshot.week.requests), 'countries', Object.keys(snapshot.history.countries).length);
 const temp = new URL('activity.json.tmp', target);

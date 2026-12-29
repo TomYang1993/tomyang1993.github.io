@@ -2,54 +2,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calendarStart } from './github.mjs';
-import { seed, summarize } from './worker.mjs';
+import { summarize } from './counters.mjs';
 
-const day = 86400000;
-const iso = time => new Date(time).toISOString();
-const today = Date.parse('2026-12-31T00:00:00Z');
-const snapshot = {
-  week: { updated: iso(today), visits: [1, 2, 3, 4, 5, 6, 7] },
-  credits: { visits: 128 }
+const live = {
+  week: { updated: '2026-12-31T12:23:00Z', visits: [1, 2, 3, 4, 5, 6, 7], views: 70, requests: [20, 21, 22, 23, 24, 25, 26] },
+  credits: { visits: 128, requests: 300 },
+  history: { through: '2026-12-31', countries: { US: 19, CA: 22 }, browsers: { Safari: 4 } }
 };
+const archive = { countries: { US: 7, UK: 2 }, browsers: { Chrome: 3 } };
 
-function counters(time, visits) {
-  return {
-    updated: iso(time),
-    visitsSinceLaunch: visits,
-    requestsSinceLaunch: 1010,
-    // The page's browser-only visit count must never replace zone visits.
-    days: Array.from({ length: 7 }, (_, i) => ({
-      date: iso(time - (6 - i) * day).slice(0, 10), visits: 999, pageViews: 10, requests: 20 + i
-    }))
-  };
-}
-
-test('publishes only aggregate counters and handles repeat reads without double-counting', () => {
-  const history = seed(snapshot);
-  const data = counters(today, 131);
-  const live = summarize(data, history);
-  assert.deepEqual(live, {
-    week: { updated: iso(today), visits: [1, 2, 3, 4, 5, 6, 10], views: 70, requests: [20, 21, 22, 23, 24, 25, 26] },
-    credits: { visits: 131, requests: 1010 }
+test('publishes direct zone totals and merges each historical count once', () => {
+  const data = { ...live, days: [{ visits: 999 }], debug: 'excluded' };
+  const result = summarize(data, archive);
+  assert.deepEqual(result, {
+    ...live,
+    history: { through: '2026-12-31', countries: { US: 26, CA: 22, UK: 2 }, browsers: { Safari: 4, Chrome: 3 } }
   });
-  assert.deepEqual(summarize(data, history), live);
+  assert.equal(Object.keys(result.history.countries)[0], 'US');
+  assert.deepEqual(summarize(data, archive), result);
+  assert.equal(archive.countries.US, 7);
+  assert.equal(live.history.countries.US, 19);
 });
 
-test('midnight drops the oldest day and starts the new one at zero', () => {
-  const history = seed(snapshot);
-  history[today / day + 1] = 132;
-  const result = n => summarize(counters(today + day, n), history).week.visits;
-  assert.deepEqual(result(132), [2, 3, 4, 5, 6, 11, 0]);
-  assert.deepEqual(result(140), [2, 3, 4, 5, 6, 11, 8]);
+test('weekly counters work while country totals are unavailable', () => {
+  const { week, credits } = live;
+  assert.deepEqual(summarize({ week, credits }, archive), { week, credits });
 });
 
-test('incomplete and decreasing counters cannot replace valid data', () => {
-  const history = seed(snapshot);
-  assert.throws(() => summarize(counters(today, 2), history));
-  assert.throws(() => summarize(counters(today + day, 144), history));
-  const partial = counters(today, 128);
-  partial.days.pop();
-  assert.throws(() => summarize(partial, history));
+test('a missing day, negative counts and invalid history cannot replace good data', () => {
+  assert.throws(() => summarize({ ...live, week: { ...live.week, visits: [2] } }, archive));
+  assert.throws(() => summarize({ ...live, credits: { visits: -1, requests: 300 } }, archive));
+  assert.throws(() => summarize(live, { ...archive, countries: { US: 'bad input' } }));
 });
 
 test('three calendar months account for leap years and short months', () => {

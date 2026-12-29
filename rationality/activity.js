@@ -123,6 +123,19 @@ function breakdown(browsers) {
   if (!total) list.textContent = 'No pageviews recorded';
 }
 
+let historyThrough = 0;
+function renderHistory(history) {
+  const through = Date.parse(history?.through);
+  if (!Number.isFinite(through) || through <= historyThrough) return;
+  geography(history.countries);
+  breakdown(history.browsers);
+  const cutoff = new Date(through - day).toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'medium' });
+  for (const label of document.querySelectorAll('.geo .range, .agents .range')) {
+    label.title = 'Cloudflare history through ' + cutoff;
+  }
+  historyThrough = through;
+}
+
 function volume(requests, start) {
   find('#requests').textContent = number(sum(requests));
   const peak = Math.max(1, ...requests);
@@ -164,15 +177,10 @@ async function load(url) {
 }
 
 async function start() {
-  const data = await load(new URL('activity.json?v=3', import.meta.url));
+  const data = await load(new URL('activity.json?v=4', import.meta.url));
   github(data.github);
   let through = Date.parse(data.github.start) + data.github.days.length * day;
-  geography(data.history.countries);
-  breakdown(data.history.browsers);
-  const cutoff = new Date(Date.parse(data.history.through) - day);
-  for (const label of document.querySelectorAll('.geo .range, .agents .range')) {
-    label.title = 'Cloudflare history through ' + cutoff.toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'medium' });
-  }
+  renderHistory(data.history);
   renderTraffic(data);
   find('.activity').hidden = false;
 
@@ -184,6 +192,7 @@ async function start() {
     try {
       const live = await load('https://tomyang-portfolio-activity.ycghost123.workers.dev/');
       renderTraffic(live);
+      renderHistory(live.history);
       const calendar = live.github;
       if (Array.isArray(calendar?.days) && calendar.days.length >= 89 && calendar.days.length <= 92 &&
           calendar.days.every(n => Number.isSafeInteger(n) && n >= 0)) {
