@@ -1,0 +1,151 @@
+body {
+  --muted:#5c5c58; --blue:#286bd6;
+  --body:system-ui,sans-serif;
+  padding-top:clamp(20px,3vh,36px);
+}
+main {margin-block:clamp(38px,5.5vh,68px) 64px}
+header {margin-bottom:clamp(22px,4vh,48px)}
+h1 {font-size:clamp(42px,9.4vw,96px)}
+h2 {margin:0; font:23px/1.2 Space,sans-serif; letter-spacing:-.045em}
+.toolbar,.totals {display:flex; align-items:center; justify-content:space-between}
+.toolbar {gap:10px; margin-bottom:13px}
+button {
+  appearance:none; color:inherit; border:none; background:none; font:inherit;
+  letter-spacing:-.035em; padding:0; cursor:pointer;
+}
+.periods {display:flex; gap:3px}
+.periods button {
+  height:44px; min-width:52px; font-size:14px;
+  position:relative; isolation:isolate;
+}
+.periods button::before {content:""; position:absolute; inset:6px 0; border-radius:30px; z-index:-1}
+.periods button:hover::before {background:#dfdeda}
+.periods [aria-pressed=true] {color:#fff}
+.periods button[aria-pressed=true]::before {background:#171714}
+#period {font:16px/1.3 Space,sans-serif; letter-spacing:-.035em; margin:0}
+
+.tiles {
+  display:grid; grid-template-columns:repeat(15,minmax(0,1fr));
+  gap:14px; grid-template-rows:clamp(176px,17.8vw,193px) auto;
+}
+.tile {
+  --pad:clamp(16px,1.95vw,21px); padding:var(--pad); background:#fdfdfc; border-radius:18px;
+  font:14px/1.35 var(--body); color:var(--muted); min-width:0;
+}
+.tile strong {
+  display:block; font:clamp(30px,3.6vw,38px)/1 Space,sans-serif;
+  letter-spacing:-.052em; color:#171714; margin-bottom:6px;
+}
+.tile h2 {color:#171714; font-size:21px}
+.tile ol {margin:0; padding:0; list-style:none; color:#171714}
+.tile li {display:flex; align-items:center; gap:8px; min-width:0}
+.tile li span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tile li b {font:15px/1 Press,monospace; margin-left:auto; text-align:right}
+.traffic {grid-column:span 6; display:flex; flex-direction:column; padding-bottom:0; overflow:hidden}
+.totals {align-items:baseline}
+.totals > div:last-child {text-align:right}
+.totals > div:last-child strong {font-size:23px; color:var(--blue)}
+.trend {flex:1; color:var(--blue); position:relative; margin:12px calc(-1 * var(--pad)) 0}
+.trend svg,.trend input {position:absolute; inset:0; margin:0; width:100%; height:100%}
+.trend input {cursor:crosshair; opacity:0; touch-action:pan-y}
+.trend:has(input:focus-visible) {outline:2px dashed currentColor; outline-offset:-3px}
+.trend output {
+  position:absolute; bottom:6px; left:50%; transform:translateX(-50%); white-space:nowrap;
+  color:white; background:#18283c; border-radius:6px; padding:5px 9px; font:14px Press,monospace;
+}
+.commits {grid-column:span 5; position:relative; display:flex; flex-direction:column}
+.commits:hover strong,.commits:focus-visible strong {color:var(--accent)}
+.commit-range {position:absolute; top:calc(var(--pad) + 10px); right:var(--pad); font-size:12px}
+.squares {
+  display:grid; grid-template-columns:repeat(28,1fr); grid-template-rows:repeat(8,1fr);
+  gap:2px; flex:1; margin-top:16px;
+}
+.squares i {background:#e9eae7; border-radius:1.5px}
+.squares .filled {background:color-mix(in srgb,#168053 var(--fill),#e9eae7)}
+.volume {grid-column:span 4; display:flex; flex-direction:column}
+.bars {display:flex; align-items:flex-end; gap:clamp(2px,.22vw,4px); flex:1; margin:12px 0 7px}
+.bars i {flex:1; border-radius:2px 2px 0 0; background:#f09332}
+#delivery {font:14px/1.1 Press,monospace}
+
+.geo {
+  grid-column:span 9; display:grid; align-items:center; gap:14px 5%;
+  grid-template-columns:minmax(162px,32%) minmax(0,1fr); grid-template-rows:auto 1fr;
+}
+.geo canvas {width:100%; height:auto; min-width:0; grid-column:2; grid-row:1/3; align-self:center}
+#places {display:grid; gap:13px; align-self:start}
+#places li::before {content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--blue); opacity:var(--strength)}
+.agents {grid-column:span 6}
+#browsers {display:grid; gap:12px; margin-top:17px}
+#browsers li {display:grid; grid-template-columns:minmax(4em,26%) 1fr 40px; gap:10px}
+#browsers i {
+  height:8px; background:linear-gradient(to right,var(--blue) var(--share),#e9eae7 var(--share)); border-radius:2px;
+}
+.launch:not([hidden]) {
+  display:grid; grid-column:1/-1; align-items:center; gap:16px;
+  grid-template-columns:1fr 17% 17% auto;
+}
+.launch-title {display:flex; gap:13px; align-items:center}
+.launch-title h2 {margin-bottom:3px}
+.launch strong {font-size:26px; margin-bottom:3px}
+.launch::after {content:"↗"; font:22px/1 var(--body); color:#171714}
+.launch:is(:hover,:focus-visible) :is(h2,strong),.launch:is(:hover,:focus-visible)::after {color:var(--accent)}
+.activity {margin-bottom:36px}
+.projects-head {margin-bottom:14px}
+.project {
+  --icon:25px; --spacing:11px; padding-block:15px; gap:12px;
+  grid-template-columns:minmax(309px,38%) 1fr auto; font-size:19px;
+}
+.project small {font-size:14px; line-height:1.4}
+.project::after {font-size:18px; text-align:right; width:21px}
+@media (min-width:681px) and (max-width:900px) {
+  .tile {font-size:13px}
+  .geo {grid-template-columns:minmax(150px,39%) minmax(0,1fr)}
+  .tile h2 {font-size:19px}
+  #browsers li {grid-template-columns:65px 1fr 35px; gap:6px}
+}
+@media (max-width:870px) {
+  .project {grid-template-columns:1fr auto; gap:6px 10px}
+  .project small {grid-column:1/-1; grid-row:2; padding-left:calc(var(--icon) + var(--spacing))}
+  .project::after {grid-area:1/2}
+}
+@media (max-width:680px) {
+  body {width:90%}
+  h1 {font-size:12vw}
+  pre {font-size:1.5vw}
+  .periods {gap:0}
+  .periods button {min-width:44px; font-size:13px}
+  #period {font-size:14px}
+  .tiles {grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:145px 149px auto; gap:10px}
+  .tile {--pad:clamp(12px,3.8vw,18px); font-size:12px; border-radius:16px; grid-column:span 1}
+  .tile strong {font-size:30px}
+  .bars {gap:1.5px; margin:9px 0 6px}
+  #delivery {font-size:12px}
+  .tile h2 {font-size:clamp(16px,4.3vw,19px)}
+  .tile li b {font-size:13px}
+  .traffic {grid-column:1/-1}
+  .commit-range {font-size:11px; top:calc(var(--pad) + 8px)}
+  .squares {gap:1px; margin-top:13px}
+  .squares i {border-radius:.8px}
+  .geo {display:flex; flex-direction:column; align-items:stretch; gap:10px}
+  .geo canvas {max-width:195px; margin:auto 0}
+  #places {order:1; gap:6px; width:100%}
+  #places li {gap:5px}
+  #places li::before {width:6px; height:6px}
+  #browsers {margin-top:12px; gap:9px}
+  #browsers li {grid-template-columns:1fr auto; gap:3px 4px}
+  #browsers i {grid-column:1/-1; grid-row:2; height:5px}
+  .launch:not([hidden]) {position:relative; grid-template-columns:1fr 1fr; gap:14px 8px}
+  .launch-title {grid-column:1/-1; gap:10px; padding-right:20px}
+  .launch::after {position:absolute; right:var(--pad); top:var(--pad); font-size:17px}
+  .launch strong {font-size:22px}
+  .activity {margin-bottom:26px}
+  .projects-head {margin-bottom:10px; font-size:21px}
+  .project {--icon:22px; --spacing:9px; gap:6px; font-size:17px}
+  .project::after {width:17px; font-size:16px}
+  .project small {font-size:13px}
+}
+@media (max-width:360px) {
+  .tile {--pad:10px; font-size:11px}
+  #places li::before {display:none}
+  #delivery {font-size:11px}
+}

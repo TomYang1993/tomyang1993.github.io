@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rationality — Tom Yang</title>
-  <meta name="description" content="Software projects by Tom Yang, including AI Free Credits and the AI Career Path Map.">
+  <meta name="description" content="Tom Yang’s software projects, public GitHub activity and Cloudflare traffic.">
   <link rel="canonical" href="https://tomyang1993.github.io/rationality/">
   <link rel="icon" href="../favicon.svg">
   <link rel="stylesheet" href="../landing/projects.css?v=2">
+  <link rel="stylesheet" href="activity.css?v=2">
+  <script type="module" src="activity.js?v=2"></script>
 </head>
 <body class="code">
   <nav aria-label="Portfolio">
@@ -34,6 +36,68 @@
   ONALITY LOGIC CODE SYSTEMS
 </pre>
     </header>
+    <section class="activity" aria-label="Site traffic and public commits" hidden>
+      <div class="toolbar">
+        <p id="period"></p>
+        <div class="periods" role="group" aria-label="Traffic period">
+          <button type="button" data-days="1" aria-pressed="true" aria-label="24 hours">24h</button>
+          <button type="button" data-days="7" aria-pressed="false" aria-label="7 days">7d</button>
+          <button type="button" data-days="28" aria-pressed="false" aria-label="28 days">28d</button>
+        </div>
+      </div>
+      <div class="tiles">
+        <div class="tile traffic">
+          <div class="totals" aria-live="polite" aria-atomic="true">
+            <div><strong id="views"></strong>Cloudflare pageviews</div>
+            <div><strong id="arrivals"></strong>Visits</div>
+          </div>
+          <div class="trend">
+            <svg aria-hidden="true" viewBox="0 0 400 96" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="fade" x2="0" y2="1">
+                  <stop stop-color="currentColor" stop-opacity=".3"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+                </linearGradient>
+              </defs>
+              <path id="area" fill="url(#fade)"/>
+              <path id="curve" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <output for="inspect" hidden></output>
+            <input type="range" min="0" id="inspect" aria-label="Explore pageviews over time">
+          </div>
+        </div>
+        <a class="tile commits" href="https://github.com/TomYang1993">
+          <strong id="commits"></strong>
+          <span>GitHub commits</span>
+          <span class="commit-range">28 days</span>
+          <div class="squares" aria-hidden="true"></div>
+        </a>
+        <div class="tile volume">
+          <strong id="requests"></strong>
+          <span>Requests served</span>
+          <div class="bars" aria-hidden="true"></div>
+          <span id="delivery"></span>
+        </div>
+        <div class="tile geo">
+          <h2 id="countries"></h2>
+          <ol id="places" aria-label="Top countries by pageviews"></ol>
+          <canvas width="832" height="360" aria-hidden="true"></canvas>
+        </div>
+        <div class="tile agents">
+          <h2>Browsers</h2>
+          <ol id="browsers" aria-label="Share of pageviews by browser"></ol>
+        </div>
+        <a class="tile launch" href="https://aifreecredits.online/" hidden>
+          <div class="launch-title">
+            <img src="../landing/icons/ai-free-credits.svg" alt="" width="36" height="36">
+            <div><h2>aifreecredits.online</h2>Since Dec 1, 2026</div>
+          </div>
+          <div><strong id="launch-visits"></strong>Visits</div>
+          <div><strong id="launch-requests"></strong>Requests</div>
+        </a>
+      </div>
+    </section>
+    <h2 class="projects-head">Projects</h2>
     <a class="project" href="https://aifreecredits.online/" id="credits">
       <span class="project-title"><img src="../landing/icons/ai-free-credits.svg" alt="" width="32" height="32"> AI Free Credits</span>
       <small>Find free AI tiers, startup credits, and research grants at aifreecredits.online.</small>
