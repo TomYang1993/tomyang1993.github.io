@@ -1,0 +1,11 @@
+{
+  "name": "tomyang-portfolio-activity",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "TRAFFIC", "class_name": "Traffic" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Traffic"] }]
+}

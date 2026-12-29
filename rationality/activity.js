@@ -8,62 +8,65 @@ const percent = (value, total) => {
   const n = value / total * 100;
   return n > 0 && n < 1 ? '<1%' : Math.round(n) + '%';
 };
-const hour = 3600000, day = 24 * hour;
-const date = (ms, withHour = false) => new Date(ms).toLocaleString('en-US', {
-  month: 'short', day: 'numeric', timeZone: 'UTC',
-  ...(withHour && { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const day = 86400000;
+const date = ms => new Date(ms).toLocaleDateString('en-US', {
+  month: 'short', day: 'numeric', timeZone: 'UTC'
 });
 const region = new Intl.DisplayNames('en', { type: 'region' });
-const periods = document.querySelectorAll('[data-days]');
 const inspector = find('#inspect');
 const output = find('.trend output');
 
-function plot(views, end, hourly) {
-  const top = Math.max(1, ...views);
-  const step = 400 / (views.length - 1);
+function plot(visits, start) {
+  const top = Math.max(1, ...visits);
+  const step = 400 / (visits.length - 1);
   const height = value => 96 - 90 * value / top;
-  let curve = 'M0 ' + height(views[0]);
-  for (let i = 1; i < views.length; i++) {
+  let curve = 'M0 ' + height(visits[0]);
+  for (let i = 1; i < visits.length; i++) {
     const m = (i - .5) * step;
-    curve += ` C${m} ${height(views[i - 1])} ${m} ${height(views[i])} ${i * step} ${height(views[i])}`;
+    curve += ` C${m} ${height(visits[i - 1])} ${m} ${height(visits[i])} ${i * step} ${height(visits[i])}`;
   }
   find('#curve').setAttribute('d', curve);
   find('#area').setAttribute('d', curve + ' V96 H0 Z');
-  inspector.max = views.length - 1;
-  inspector.value = inspector.max;
+  const exploring = !output.hidden;
+  inspector.max = visits.length - 1;
+  if (!exploring) inspector.value = inspector.max;
   function show(i) {
-    const time = end - (views.length - i) * (hourly ? hour : day);
-    const label = date(time, hourly) + (hourly ? ' UTC' : '') + ' · ' + number(views[i]) + ' pageviews';
+    const label = date(start + i * day) + ' · ' + number(visits[i]) + ' visits';
     output.textContent = label;
     inspector.setAttribute('aria-valuetext', label);
     output.hidden = false;
   }
   show(+inspector.value);
-  output.hidden = true;
+  output.hidden = !exploring;
   inspector.oninput = inspector.onfocus = () => show(+inspector.value);
   inspector.onpointermove = event => {
     if (event.pointerType !== 'mouse') return;
-    inspector.value = Math.round(event.offsetX / inspector.clientWidth * (views.length - 1));
+    inspector.value = Math.round(event.offsetX / inspector.clientWidth * (visits.length - 1));
     show(+inspector.value);
   };
   inspector.onblur = inspector.onpointerleave = () => { output.hidden = true; };
 }
 
-function github(values, end) {
-  find('#commits').textContent = number(sum(values));
+function github({ start, days }) {
+  const first = Date.parse(start);
+  find('#commits').textContent = number(sum(days));
   const calendar = find('.squares');
-  const peak = Math.max(8, ...values);
-  for (let row = 7; row >= 0; row--) {
-    for (const value of values) {
-      const square = document.createElement('i');
-      if (value > row * peak / 8) {
-        square.className = 'filled';
-        square.style.setProperty('--fill', (52 + 48 * value / peak) + '%');
-      }
-      calendar.append(square);
+  const peak = Math.max(1, ...days);
+  const offset = new Date(first).getUTCDay();
+  const squares = days.map((value, i) => {
+    const square = document.createElement('i');
+    if (i === 0) square.style.gridRowStart = offset + 1;
+    if (value) {
+      square.className = 'filled';
+      square.style.setProperty('--fill', (25 + 75 * Math.sqrt(value / peak)) + '%');
     }
-  }
-  find('.commits').title = 'Public GitHub commits, ' + date(end - 28 * day) + ' – ' + date(end - day);
+    square.title = date(first + i * day) + ' · ' + value + (value === 1 ? ' commit' : ' commits');
+    return square;
+  });
+  calendar.replaceChildren(...squares);
+  const stale = Date.now() - (first + days.length * day) > 2 * day;
+  find('.commits .range').textContent = stale ? '3 months to ' + date(first + (days.length - 1) * day) : 'Last 3 months';
+  find('.commits').title = 'Public GitHub commits, ' + date(first) + ' – ' + date(first + (days.length - 1) * day);
 }
 
 function row(name, share, bar = false) {
@@ -120,52 +123,85 @@ function breakdown(browsers) {
   if (!total) list.textContent = 'No pageviews recorded';
 }
 
-function volume(requests, bytes) {
+function volume(requests, start) {
   find('#requests').textContent = number(sum(requests));
-  const gb = bytes >= 1e9;
-  const amount = (bytes / (gb ? 1e9 : 1e6)).toLocaleString('en-US', { maximumSignificantDigits: 3 });
-  find('#delivery').textContent = amount + (gb ? ' GB' : ' MB') + ' delivered';
   const peak = Math.max(1, ...requests);
-  find('.bars').replaceChildren(...requests.map(count => {
+  find('.bars').replaceChildren(...requests.map((count, i) => {
     const bar = document.createElement('i');
     bar.style.height = count / peak * 100 + '%';
-    bar.title = number(count) + ' requests';
+    bar.title = date(start + i * day) + ' · ' + number(count) + ' requests';
     return bar;
   }));
 }
 
-function start(data) {
-  github(data.commits, Date.parse(data.periods[28].end));
-  if (data.credits) {
-    find('#launch-visits').textContent = number(data.credits.visits);
-    find('#launch-requests').textContent = number(data.credits.requests);
+let updated = 0;
+function renderTraffic({ week, credits }) {
+  const time = Date.parse(week.updated);
+  const valid = n => Number.isSafeInteger(n) && n >= 0;
+  if (!Number.isFinite(time) || time <= updated || !valid(week.views) ||
+      ![week.visits, week.requests].every(series => Array.isArray(series) && series.length === 7 && series.every(valid))) return;
+  const start = Math.floor(time / day) * day - 6 * day;
+  const stale = Date.now() - time > day;
+  for (const label of document.querySelectorAll('.traffic .range, .volume .range')) {
+    label.textContent = stale ? 'Week ending ' + date(time) : 'Last week';
+  }
+  find('#views').textContent = number(week.views);
+  find('#arrivals').textContent = number(sum(week.visits));
+  plot(week.visits, start);
+  volume(week.requests, start);
+  if (valid(credits?.visits) && valid(credits?.requests)) {
+    find('#launch-visits').textContent = number(credits.visits);
+    find('#launch-requests').textContent = number(credits.requests);
     find('.launch').hidden = false;
   }
-
-  function render(days) {
-    const stats = data.periods[days];
-    const end = Date.parse(stats.end);
-    const hourly = days === 1;
-    const range = hourly ? '24 hours ending ' + date(end, true) : date(end - days * day) + ' – ' + date(end - day);
-    find('#period').textContent = range + ' UTC';
-    find('#views').textContent = number(sum(stats.views));
-    find('#arrivals').textContent = number(stats.visits);
-    plot(stats.views, end, hourly);
-    volume(stats.requests, stats.bytes);
-    geography(stats.countries);
-    breakdown(stats.browsers);
-    for (const button of periods) button.setAttribute('aria-pressed', +button.dataset.days === days);
-  }
-
-  for (const button of periods) button.addEventListener('click', () => render(+button.dataset.days));
-  render(1);
-  find('.activity').hidden = false;
+  updated = time;
 }
 
-fetch(new URL('activity.json?v=2', import.meta.url))
-  .then(response => {
-    if (!response.ok) throw Error(response.statusText);
-    return response.json();
-  })
-  .then(start)
-  .catch(error => console.warn('Activity snapshot unavailable', error));
+async function load(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw Error(response.statusText);
+  return response.json();
+}
+
+async function start() {
+  const data = await load(new URL('activity.json?v=3', import.meta.url));
+  github(data.github);
+  let through = Date.parse(data.github.start) + data.github.days.length * day;
+  geography(data.history.countries);
+  breakdown(data.history.browsers);
+  const cutoff = new Date(Date.parse(data.history.through) - day);
+  for (const label of document.querySelectorAll('.geo .range, .agents .range')) {
+    label.title = 'Cloudflare history through ' + cutoff.toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'medium' });
+  }
+  renderTraffic(data);
+  find('.activity').hidden = false;
+
+  // Keep the last successful reading during upstream outages. Pause when hidden.
+  let pending = false;
+  async function refresh() {
+    if (document.hidden || pending) return;
+    pending = true;
+    try {
+      const live = await load('https://tomyang-portfolio-activity.ycghost123.workers.dev/');
+      renderTraffic(live);
+      const calendar = live.github;
+      if (Array.isArray(calendar?.days) && calendar.days.length >= 89 && calendar.days.length <= 92 &&
+          calendar.days.every(n => Number.isSafeInteger(n) && n >= 0)) {
+        const end = Date.parse(calendar.start) + calendar.days.length * day;
+        if (end > through) {
+          github(calendar);
+          through = end;
+        }
+      }
+    } catch (error) {
+      console.warn('Live activity unavailable', error);
+    } finally {
+      pending = false;
+    }
+  }
+  refresh();
+  document.addEventListener('visibilitychange', refresh);
+  setInterval(refresh, 60000);
+}
+
+start().catch(error => console.warn('Activity snapshot unavailable', error));

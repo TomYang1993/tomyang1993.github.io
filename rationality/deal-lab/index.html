@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deal Lab — Tom Yang</title>
-  <meta name="description" content="How Tom Yang trained compact classifiers and fine-tuned BERT-Tiny and MiniLM to find free AI offers and extract their terms.">
+  <title>16 KiB Offer Classifier — Tom Yang</title>
+  <meta name="description" content="Tom Yang’s 16 KiB browser classifier spotted 230 of 263 potential AI offers in a test of 500 posts. See how it compares with fine-tuned BERT-Tiny and MiniLM.">
   <link rel="canonical" href="https://tomyang1993.github.io/rationality/deal-lab/">
   <link rel="icon" href="../../favicon.svg">
   <link rel="stylesheet" href="../../landing/projects.css?v=2">
   <style>
     body {max-width:860px}
     main {margin-block:clamp(50px,8vh,90px) 64px}
-    h1 {font-size:clamp(56px,11vw,104px)}
+    h1 {font-size:clamp(34px,8.8vw,86px); text-wrap:balance}
     h2 {font:26px/1.15 Space,sans-serif; letter-spacing:-.045em; margin:0}
     p {font:16px/1.6 system-ui,sans-serif; color:#494945; margin:12px 0 0}
     p a {text-decoration:underline; text-underline-offset:3px}
@@ -45,8 +45,8 @@
     <a href="../#deal-lab">← Rationality</a>
   </nav>
   <main>
-    <h1>Deal Lab</h1>
-    <p class="intro">Can a model tell the difference between someone offering $50 in API credits and someone spending $50 on an API? I built Deal Lab to find promising leads for <a href="https://aifreecredits.online/">AI Free Credits</a>.</p>
+    <h1>16&nbsp;KiB Offer Classifier</h1>
+    <p class="intro">“Get $50 in API credits” and “I spent $50 on API calls” share a lot of words. I built a classifier that runs in the browser with just 16 KiB of weights to find offers for <a href="https://aifreecredits.online/">AI Free Credits</a>.</p>
     <section class="examples" aria-label="Illustrative classification examples">
       <div class="picker" role="group" aria-label="Example post">
         <button type="button" aria-pressed="true" aria-controls="offer">Offer</button>
@@ -71,7 +71,7 @@
     </section>
     <section class="method">
       <h2>Classification</h2>
-      <p>I trained three logistic regression classifiers with 16, 64 and 256 KiB of weights, plus a 1 MiB neural network. All four run in the browser. The smallest model uses word fragments and pairs of words to decide whether a post describes a potential offer.</p>
+      <p>The smallest model uses word fragments and pairs of words to score each post. I stored its 16,384 logistic regression weights as one byte each. I also trained 64 KiB and 256 KiB versions and a 1 MiB neural network.</p>
     </section>
     <section class="method">
       <h2>Fine-tuning</h2>
@@ -79,7 +79,7 @@
     </section>
     <section class="method">
       <h2>Evaluation</h2>
-      <p>I used 100 posts to set detection thresholds and held out another 500 for testing. I measured how many flagged posts contained offers, how many offers the models missed, and whether they extracted every field correctly. A reviewer still needs to check the terms before listing a deal.</p>
+      <p>After setting thresholds on 100 posts, I tested the models on 500 more. The 16 KiB classifier caught 230 of 263 potential offers and flagged 116 false positives. Its detection F1 score was 75.5%. Fine-tuned MiniLM scored 75.4% on detection and could also extract the terms of each offer.</p>
     </section>
   </main>
   <footer>
